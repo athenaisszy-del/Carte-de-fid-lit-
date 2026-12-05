@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gestion des cartes</title>
+<style>
+:root{--bg:#8a8f68;--card:rgba(212,196,171,.96);--tx:#3d4020;--mut:#5b5d3e;--ac:#a67550;--ln:#adb09b;--ok:#3d4020;--jaune:#dfc984;--btn:#fff8ea}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--tx);font:16px/1.4 system-ui,sans-serif;padding:20px 18px;max-width:720px;margin-inline:auto}
+h1{font-size:1.5rem;color:#2c2f14}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+input,button{font:inherit;color:inherit;padding:10px;border-radius:10px;margin:4px 0}input{width:100%;border:1px solid var(--ln);background:rgba(255,255,255,.6)}
+button{background:var(--ac);color:var(--btn);border:0;cursor:pointer}button.s{background:transparent;color:#6b4326;border:1px solid var(--ac)}
+.top{display:flex;justify-content:space-between;gap:8px}.nm{font-weight:600}.mu{color:var(--mut);font-size:.85rem}.err{color:#8c2f1b;font-weight:600}
+.st{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.d{width:26px;height:26px;border-radius:50%;border:2px solid var(--ac);display:grid;place-items:center;font-size:.8rem}.d.on{background:var(--jaune);color:var(--tx)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row .mu{flex:1 1 140px}
+.hd .mu{color:#2c2f14}.hd button.s{color:#2c2f14;border-color:#2c2f14}
+</style>
+</head>
+<body>
+<h1>Gestion des cartes</h1>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// === À REMPLIR (mêmes valeurs que index.html) ===
+const SUPABASE_URL = "https://VOTRE-PROJET.supabase.co";
+const SUPABASE_ANON_KEY = "VOTRE_CLE_ANON";
+const OBJECTIF = 10; // tampons pour la récompense finale
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const app = document.getElementById('app');
+let clients = [], q = '', channel = null, confirmId = null;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+
+async function start(){
+  const {data:{session}}=await sb.auth.getSession();
+  session?dashboard():login();
+}
+function login(){
+  app.innerHTML=''; const b=el('div','box');
+  const e=el('input'),p=el('input'),m=el('p','err'),g=el('button',null,'Se connecter');
+  e.type='email';e.placeholder='E-mail';p.type='password';p.placeholder='Mot de passe';
+  g.onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:e.value,password:p.value}); error?m.textContent='Identifiants incorrects.':dashboard()};
+  b.append(e,p,g,m);app.appendChild(b);
+}
+async function dashboard(){
+  await load(); render();
+  if(channel) sb.removeChannel(channel);
+  channel=sb.channel('clients-live').on('postgres_changes',{event:'*',schema:'public',table:'clients'},()=>load().then(render)).subscribe();
+}
+async function load(){
+  const {data}=await sb.from('clients').select('*').order('created_at',{ascending:false});
+  clients=data||[];
+}
+async function upd(c,patch){ await sb.from('clients').update(patch).eq('id',c.id); }
+function render(){
+  app.innerHTML='';
+  const hd=el('div','row hd'); hd.appendChild(el('span','mu',clients.length+' cliente(s) · synchronisation en direct'));
+  const out=el('button','s','Déconnexion'); out.onclick=async()=>{await sb.auth.signOut();if(channel)sb.removeChannel(channel);login()}; hd.appendChild(out); app.appendChild(hd);
+  const s=el('input'); s.placeholder='Rechercher (nom, numéro)…'; s.value=q; s.oninput=()=>{q=s.value;fill()}; app.appendChild(s);
+  const list=el('div'); app.appendChild(list);
+  function fill(){
+    list.innerHTML=''; const k=q.toLowerCase();
+    clients.filter(c=>(c.prenom+' '+c.nom+' '+c.code).toLowerCase().includes(k)).forEach(c=>{
+      const bx=el('div','box'),tp=el('div','top');
+      tp.appendChild(el('span','nm',(c.prenom+' '+c.nom).trim())); tp.appendChild(el('span','mu','N° '+c.code)); bx.appendChild(tp);
+      if(c.contact) bx.appendChild(el('div','mu',c.contact));
+      const st=el('div','st'); for(let i=1;i<=OBJECTIF;i++) st.appendChild(el('span','d'+(i<=c.tampons?' on':''),i<=c.tampons?'✓':String(i))); bx.appendChild(st);
+      const r=el('div','row'); r.appendChild(el('span','mu',c.tampons+'/'+OBJECTIF+' tampons'+(c.recompenses?' · '+c.recompenses+' offerte(s)':'')));
+      const m=el('button','s','−'); m.onclick=()=>upd(c,{tampons:Math.max(0,c.tampons-1)});
+      const p=el('button',null,'+ Tampon'); p.onclick=()=>upd(c,{tampons:c.tampons+1});
+      r.append(m,p);
+      if(c.tampons>=OBJECTIF){const g=el('button',null,'🎁 Offrir'); g.onclick=()=>upd(c,{tampons:c.tampons-OBJECTIF,recompenses:c.recompenses+1}); r.appendChild(g)}
+      const d=el('button','s',confirmId===c.id?'Confirmer ?':'Suppr.');
+      d.onclick=async()=>{ if(confirmId===c.id){confirmId=null;await sb.from('clients').delete().eq('id',c.id)} else {confirmId=c.id;fill()} };
+      r.appendChild(d); bx.appendChild(r); list.appendChild(bx);
+    });
+  }
+  fill();
+}
+start();
+</script>
+</body>
+</html>

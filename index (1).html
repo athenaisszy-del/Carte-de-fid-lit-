@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma carte de fidélité</title>
+<style>
+:root{--bg:#8a8f68;--card:rgba(212,196,171,.94);--tx:#3d4020;--mut:#5b5d3e;--ac:#a67550;--ln:#adb09b;--ok:#3d4020;--jaune:#dfc984;--btn:#fff8ea}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--tx);font:16px/1.4 system-ui,sans-serif;padding:28px 22px;max-width:480px;margin-inline:auto;}
+body::before{content:"";position:fixed;inset:10px;border:1px solid rgba(255,255,255,.75);pointer-events:none;z-index:2}
+#fleurs{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+h1{font-size:1.5rem;margin:.2em 0 .6em;color:#2c2f14;text-align:center}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:14px}
+input,button{font:inherit;color:inherit;width:100%;padding:12px;border-radius:10px;margin:4px 0}
+input{border:1px solid var(--ln);background:rgba(255,255,255,.6)} input[type=checkbox]{width:auto;margin-right:8px}
+button{background:var(--ac);color:var(--btn);border:0;cursor:pointer}button.s{background:transparent;color:#6b4326;border:1px solid var(--ac)}
+.mu{color:var(--mut);font-size:.9rem}.err{color:#8c2f1b;font-weight:600}
+.st{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.d{width:32px;height:32px;border-radius:50%;border:2px solid var(--ac);display:grid;place-items:center;font-size:.85rem}
+.d.on{background:var(--jaune);color:var(--tx)}.d.pal{border-style:dashed}
+.pal{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}.pal b{min-width:80px}.got{color:var(--ok);font-weight:700}
+.card{background:linear-gradient(135deg,#a67550,#3d4020);color:#fff8ea;border-radius:16px;padding:16px;margin-bottom:14px}
+.card .n{font-size:1.2rem;font-weight:700}.card .m{opacity:.9;font-size:.9rem}
+</style>
+</head>
+<body>
+<svg id="fleurs" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<filter id="aq" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="8" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="2" result="g"/>
+<feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.2 1.55" result="ga"/>
+<feComposite in="d" in2="ga" operator="in" result="p"/>
+<feGaussianBlur in="p" stdDeviation="0.6"/>
+</filter>
+<radialGradient id="pk1" cx="50%" cy="75%" r="75%"><stop offset="0" stop-color="#fff7f8"/><stop offset=".6" stop-color="#f7cfda"/><stop offset="1" stop-color="#e693ab"/></radialGradient>
+<linearGradient id="pk2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d98aa3"/><stop offset="1" stop-color="#f5c0cf"/></linearGradient>
+<radialGradient id="cos" cx="50%" cy="100%" r="100%"><stop offset="0" stop-color="#d4698f"/><stop offset=".45" stop-color="#f1adc2"/><stop offset="1" stop-color="#fdeaf0"/></radialGradient>
+<g id="tulipe">
+<path d="M0 -4C-40 -30 -52 -100 -34 -150C-14 -100 -2 -50 0 -4Z" fill="#8aa055" fill-opacity=".9"/>
+<path d="M2 -6C34 -40 50 -90 40 -130C20 -90 8 -50 2 -6Z" fill="#a2b66a" fill-opacity=".85"/>
+<path d="M0 0C-4 -70 5 -120 0 -165" stroke="#8fa356" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+<path d="M1 -10C-2 -70 6 -120 1 -160" stroke="#bccf86" stroke-width="1.3" fill="none" opacity=".8"/>
+<path d="M-20 -160C-31 -192 -15 -214 -3 -219C-6 -195 -4 -175 4 -156Z" fill="url(#pk2)" fill-opacity=".9"/>
+<path d="M20 -160C31 -192 15 -214 3 -219C6 -195 4 -175 -4 -156Z" fill="url(#pk2)" fill-opacity=".85"/>
+<path d="M-17 -156C-26 -188 -8 -212 0 -217C8 -212 26 -188 17 -156C7 -146 -7 -146 -17 -156Z" fill="url(#pk1)" fill-opacity=".93" stroke="#e48ea7" stroke-width=".9" stroke-opacity=".55"/>
+<path d="M0 -214C-5 -190 -4 -168 0 -150" stroke="#e9a1b5" stroke-width="1" fill="none" opacity=".5"/>
+</g>
+<g id="pc"><path d="M0 0C-14 -8 -19 -30 -10 -42L-4 -38L0 -43L4 -38L10 -42C19 -30 14 -8 0 0Z" fill="url(#cos)" fill-opacity=".92" stroke="#e48aa8" stroke-width=".6" stroke-opacity=".6"/><path d="M0 -6L0 -32M-5 -8L-8 -28M5 -8L8 -28" stroke="#d9729a" stroke-width=".5" opacity=".35" fill="none"/></g>
+<g id="cosmos"><use href="#pc"/><use href="#pc" transform="rotate(45)"/><use href="#pc" transform="rotate(90)"/><use href="#pc" transform="rotate(135)"/><use href="#pc" transform="rotate(180)"/><use href="#pc" transform="rotate(225)"/><use href="#pc" transform="rotate(270)"/><use href="#pc" transform="rotate(315)"/><circle r="6.5" fill="#d9a441"/><circle r="3.5" fill="#b9791f" opacity=".8"/></g>
+</defs>
+<g filter="url(#aq)" opacity=".95">
+<g stroke="#8fa356" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M350 95C340 170 320 230 285 300"/><path d="M300 140C300 200 280 250 255 300"/><path d="M372 170C365 240 350 290 325 340"/></g>
+<use href="#cosmos" transform="translate(350 95) scale(1.25) rotate(8)"/><use href="#cosmos" transform="translate(300 140) scale(1.1) rotate(-12)"/><use href="#cosmos" transform="translate(372 170) scale(1) rotate(20)"/>
+<g id="herbes"></g>
+<use href="#tulipe" transform="translate(70 840) scale(1.1)"/><use href="#tulipe" transform="translate(128 855) scale(.92) rotate(3)"/><use href="#tulipe" transform="translate(335 845) scale(1.05) rotate(-2)"/>
+</g></svg>
+<script>
+(function(){var NS='http://www.w3.org/2000/svg',g=document.getElementById('herbes'),r=11,C=['#f1a9bb','#b9a2e0','#8fa9e3','#e8cf7c','#fbe0e6'];
+function rnd(){r=(r*9301+49297)%233280;return r/233280}
+function mk(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);g.appendChild(e);return e}
+function fleur(x,y,s,c){for(var i=0;i<5;i++)mk('ellipse',{cx:x,cy:y-s*1.5,rx:s*.75,ry:s*1.5,fill:c,'fill-opacity':.85,transform:'rotate('+(i*72+rnd()*20)+' '+x+' '+y+')'});mk('circle',{cx:x,cy:y,r:s*.55,fill:'#e0b24a'})}
+for(var i=0;i<24;i++){var x=-5+i*17.5+rnd()*8,y=815,h=130+rnd()*110,dx=(rnd()-.5)*40,col=C[Math.floor(rnd()*C.length)];
+mk('path',{d:'M'+x+' '+y+'C'+x+' '+(y-h*.4)+' '+(x+dx*.3)+' '+(y-h*.7)+' '+(x+dx)+' '+(y-h),stroke:'#9fb06a','stroke-width':1.4,fill:'none'});
+for(var j=0;j<4;j++){var t=.25+j*.15,lx=x+dx*t*t,ly=y-h*t,d=(j%2?1:-1);mk('ellipse',{cx:lx+d*6,cy:ly,rx:5,ry:2.4,fill:'#aab98a','fill-opacity':.8,transform:'rotate('+(d*-30)+' '+lx+' '+ly+')'})}
+for(var k=0;k<5;k++){var t2=.52+k*.12,bx=x+dx*t2*t2+(rnd()-.5)*10,by=y-h*Math.min(t2,1);fleur(bx,by,2.2+(1-t2)*1.2+rnd()*.8,rnd()<.3?C[Math.floor(rnd()*C.length)]:col)}}})();
+</script>
+<h1>Ma carte de fidélité</h1>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// === À REMPLIR (Supabase > Project Settings > API) ===
+const SUPABASE_URL = "https://VOTRE-PROJET.supabase.co";
+const SUPABASE_ANON_KEY = "VOTRE_CLE_ANON";
+// === Paliers d'avantages (à adapter) ===
+const PALIERS = [{n:5,label:"−10 % sur votre prochaine séance"},{n:10,label:"Une séance offerte"}];
+const MAX = PALIERS[PALIERS.length-1].n;
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const app = document.getElementById('app');
+let timer = null;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const getCode=()=>{try{return localStorage.getItem('carte')}catch(e){return null}};
+const setCode=v=>{try{v?localStorage.setItem('carte',v):localStorage.removeItem('carte')}catch(e){}};
+
+function home(){
+  clearInterval(timer); app.innerHTML='';
+  const b=el('div','box'); b.appendChild(el('strong',null,'Créer ma carte'));
+  const p=el('input'),n=el('input'),c=el('input'); p.placeholder='Prénom';n.placeholder='Nom';c.placeholder='E-mail ou téléphone';
+  const lab=el('label','mu'); const cb=el('input'); cb.type='checkbox'; lab.append(cb,document.createTextNode("J'accepte que mes coordonnées soient utilisées pour gérer ma carte de fidélité."));
+  const go=el('button',null,'Créer ma carte'), err=el('p','err');
+  go.onclick=async()=>{
+    err.textContent='';
+    if(!p.value.trim()){err.textContent='Le prénom est obligatoire.';return}
+    if(!cb.checked){err.textContent='Merci de cocher la case de consentement.';return}
+    go.disabled=true;
+    const {data,error}=await sb.rpc('inscrire',{p_prenom:p.value,p_nom:n.value,p_contact:c.value,p_consent:true});
+    go.disabled=false;
+    if(error){err.textContent="Inscription impossible, réessayez.";return}
+    setCode(data); card(data);
+  };
+  b.append(p,n,c,lab,go,err); app.appendChild(b);
+  const b2=el('div','box'); b2.appendChild(el('strong',null,'J\'ai déjà une carte'));
+  const k=el('input'); k.placeholder='Mon numéro de carte'; k.style.textTransform='uppercase';
+  const g2=el('button','s','Voir ma carte'); g2.onclick=()=>{if(k.value.trim())card(k.value.trim().toUpperCase(),true)};
+  b2.append(k,g2); app.appendChild(b2);
+}
+
+async function card(code,fromInput){
+  clearInterval(timer);
+  const {data,error}=await sb.rpc('ma_carte',{p_code:code});
+  if(error||!data||!data.length){ if(fromInput){alert('Numéro introuvable.')} setCode(null); return home(); }
+  setCode(data[0].code); draw(data[0]);
+  timer=setInterval(async()=>{const r=await sb.rpc('ma_carte',{p_code:code}); if(r.data&&r.data.length) draw(r.data[0])},10000);
+}
+
+function draw(c){
+  app.innerHTML=''; const t=c.tampons;
+  const cd=el('div','card'); cd.appendChild(el('div','n',c.prenom)); cd.appendChild(el('div','m','Carte n° '+c.code)); app.appendChild(cd);
+  const b=el('div','box'); b.appendChild(el('strong',null,t+' tampon'+(t>1?'s':'')));
+  const st=el('div','st'); for(let i=1;i<=MAX;i++) st.appendChild(el('span','d'+(i<=t?' on':'')+(PALIERS.some(p=>p.n===i)?' pal':''),i<=t?'✓':String(i)));
+  b.appendChild(st);
+  const nx=PALIERS.find(p=>p.n>t);
+  b.appendChild(el('p','mu',nx?`Encore ${nx.n-t} tampon${nx.n-t>1?'s':''} pour : ${nx.label}.`:'Bravo, tous les avantages sont atteints !')); app.appendChild(b);
+  const a=el('div','box'); a.appendChild(el('strong',null,'Mes avantages'));
+  PALIERS.forEach(p=>{const ok=t>=p.n,r=el('div','pal');r.appendChild(el('b',ok?'got':'',p.n+' tampons'));r.appendChild(el('span',ok?'got':'mu',(ok?'✓ ':'')+p.label));a.appendChild(r)});
+  if(c.recompenses) a.appendChild(el('p','mu','Récompenses déjà reçues : '+c.recompenses));
+  app.appendChild(a);
+  app.appendChild(el('p','mu','Gardez votre numéro : il remplace un mot de passe. Cette page se met à jour automatiquement.'));
+  const o=el('button','s','Changer de carte'); o.onclick=()=>{setCode(null);home()}; app.appendChild(o);
+}
+const saved=getCode(); saved?card(saved):home();
+</script>
+</body>
+</html>
