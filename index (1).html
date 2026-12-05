@@ -22,6 +22,7 @@ button{background:var(--ac);color:var(--btn);border:0;cursor:pointer}button.s{ba
 .d.on{background:var(--jaune);color:var(--tx)}.d.pal{border-style:dashed}
 .pal{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}.pal b{min-width:80px}.got{color:var(--ok);font-weight:700}
 .card{background:linear-gradient(135deg,#a67550,#3d4020);color:#fff8ea;border-radius:16px;padding:16px;margin-bottom:14px}
+.bar{height:14px;border-radius:99px;background:rgba(61,64,32,.2);overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a67550,#dfc984)}
 .card .n{font-size:1.2rem;font-weight:700}.card .m{opacity:.9;font-size:.9rem}
 </style>
 </head>
@@ -73,11 +74,10 @@ for(var k=0;k<5;k++){var t2=.52+k*.12,bx=x+dx*t2*t2+(rnd()-.5)*10,by=y-h*Math.mi
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 // === À REMPLIR (Supabase > Project Settings > API) ===
-const SUPABASE_URL = "https://gjzpizghypdzrkbxzies.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_UDb8DQBMx8VMhjkc9zX94Q_kNfmHgSz";
-// === Paliers d'avantages (à adapter) ===
-const PALIERS = [{n:5,label:"−10 % sur votre prochaine séance"},{n:10,label:"Une séance offerte"}];
-const MAX = PALIERS[PALIERS.length-1].n;
+const SUPABASE_URL = "https://VOTRE-PROJET.supabase.co";
+const SUPABASE_ANON_KEY = "VOTRE_CLE_ANON";
+// === Récompenses (points nécessaires) : 1 € dépensé = 1 point ===
+const RECOMPENSES = [{n:180,label:"Parfum 30 ml au choix"},{n:229,label:"Rouge à lèvres Peel off au choix"},{n:259,label:"Mascara"},{n:350,label:"Parfum 70 ml au choix"}];
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const app = document.getElementById('app');
 let timer = null;
@@ -119,17 +119,17 @@ async function card(code,fromInput){
 function draw(c){
   app.innerHTML=''; const t=c.tampons;
   const cd=el('div','card'); cd.appendChild(el('div','n',c.prenom)); cd.appendChild(el('div','m','Carte n° '+c.code)); app.appendChild(cd);
-  const b=el('div','box'); b.appendChild(el('strong',null,t+' tampon'+(t>1?'s':'')));
-  const st=el('div','st'); for(let i=1;i<=MAX;i++) st.appendChild(el('span','d'+(i<=t?' on':'')+(PALIERS.some(p=>p.n===i)?' pal':''),i<=t?'✓':String(i)));
-  b.appendChild(st);
-  const nx=PALIERS.find(p=>p.n>t);
-  b.appendChild(el('p','mu',nx?`Encore ${nx.n-t} tampon${nx.n-t>1?'s':''} pour : ${nx.label}.`:'Bravo, tous les avantages sont atteints !')); app.appendChild(b);
-  const a=el('div','box'); a.appendChild(el('strong',null,'Mes avantages'));
-  PALIERS.forEach(p=>{const ok=t>=p.n,r=el('div','pal');r.appendChild(el('b',ok?'got':'',p.n+' tampons'));r.appendChild(el('span',ok?'got':'mu',(ok?'✓ ':'')+p.label));a.appendChild(r)});
+  const b=el('div','box'); b.appendChild(el('strong',null,t+' point'+(t>1?'s':'')));
+  const nx=RECOMPENSES.find(p=>p.n>t), prev=RECOMPENSES.filter(p=>p.n<=t).pop(), base=prev?prev.n:0;
+  const bar=el('div','bar'),fill=el('i'); fill.style.width=(nx?Math.max(3,Math.round((t-base)/(nx.n-base)*100)):100)+'%'; bar.appendChild(fill); b.appendChild(bar);
+  b.appendChild(el('p','mu',nx?'Encore '+(nx.n-t)+' point'+(nx.n-t>1?'s':'')+' pour : '+nx.label+'.':'Bravo, vous pouvez choisir n\'importe quelle récompense !'));
+  b.appendChild(el('p','mu','1 € dépensé = 1 point.')); app.appendChild(b);
+  const a=el('div','box'); a.appendChild(el('strong',null,'Mes récompenses'));
+  RECOMPENSES.forEach(p=>{const ok=t>=p.n,r=el('div','pal');r.appendChild(el('b',ok?'got':'',p.n+' pts'));r.appendChild(el('span',ok?'got':'mu',(ok?'✓ Disponible : ':'')+p.label+(ok?'':' (encore '+(p.n-t)+' pts)')));a.appendChild(r)});
+  a.appendChild(el('p','mu','Utiliser une récompense déduit ses points de votre solde.'));
   if(c.recompenses) a.appendChild(el('p','mu','Récompenses déjà reçues : '+c.recompenses));
   app.appendChild(a);
-  app.appendChild(el('p','mu','Gardez votre numéro : il remplace un mot de passe. Cette page se met à jour automatiquement.'));
-  const o=el('button','s','Changer de carte'); o.onclick=()=>{setCode(null);home()}; app.appendChild(o);
+  const fb=el('div','box'); fb.appendChild(el('p','mu','Gardez votre numéro : il remplace un mot de passe. Cette page se met à jour automatiquement.')); const o=el('button','s','Changer de carte'); o.onclick=()=>{setCode(null);home()}; fb.appendChild(o); app.appendChild(fb);
 }
 const saved=getCode(); saved?card(saved):home();
 </script>

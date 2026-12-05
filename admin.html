@@ -26,12 +26,12 @@ button{background:var(--ac);color:var(--btn);border:0;cursor:pointer}button.s{ba
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 // === À REMPLIR (mêmes valeurs que index.html) ===
-const SUPABASE_URL = "https://gjzpizghypdzrkbxzies.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_UDb8DQBMx8VMhjkc9zX94Q_kNfmHgSz";
-const OBJECTIF = 10; // tampons pour la récompense finale
+const SUPABASE_URL = "https://VOTRE-PROJET.supabase.co";
+const SUPABASE_ANON_KEY = "VOTRE_CLE_ANON";
+const RECOMPENSES = [{n:180,label:"Parfum 30 ml au choix"},{n:229,label:"Rouge à lèvres Peel off au choix"},{n:259,label:"Mascara"},{n:350,label:"Parfum 70 ml au choix"}]; // même liste que dans index.html
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const app = document.getElementById('app');
-let clients = [], q = '', channel = null, confirmId = null;
+let clients = [], q = '', channel = null, confirmId = null, confirmGift = null;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 
 async function start(){
@@ -67,15 +67,29 @@ function render(){
       const bx=el('div','box'),tp=el('div','top');
       tp.appendChild(el('span','nm',(c.prenom+' '+c.nom).trim())); tp.appendChild(el('span','mu','N° '+c.code)); bx.appendChild(tp);
       if(c.contact) bx.appendChild(el('div','mu',c.contact));
-      const st=el('div','st'); for(let i=1;i<=OBJECTIF;i++) st.appendChild(el('span','d'+(i<=c.tampons?' on':''),i<=c.tampons?'✓':String(i))); bx.appendChild(st);
-      const r=el('div','row'); r.appendChild(el('span','mu',c.tampons+'/'+OBJECTIF+' tampons'+(c.recompenses?' · '+c.recompenses+' offerte(s)':'')));
-      const m=el('button','s','−'); m.onclick=()=>upd(c,{tampons:Math.max(0,c.tampons-1)});
-      const p=el('button',null,'+ Tampon'); p.onclick=()=>upd(c,{tampons:c.tampons+1});
-      r.append(m,p);
-      if(c.tampons>=OBJECTIF){const g=el('button',null,'🎁 Offrir'); g.onclick=()=>upd(c,{tampons:c.tampons-OBJECTIF,recompenses:c.recompenses+1}); r.appendChild(g)}
-      const d=el('button','s',confirmId===c.id?'Confirmer ?':'Suppr.');
+      const pts=c.tampons, nx=RECOMPENSES.find(p=>p.n>pts);
+      const sm=el('div','nm',pts+' point'+(pts>1?'s':'')+(c.recompenses?' · '+c.recompenses+' récompense(s) donnée(s)':'')); sm.style.margin='8px 0 2px'; bx.appendChild(sm);
+      bx.appendChild(el('div','mu',nx?'Prochain palier : '+nx.label+' ('+nx.n+' pts, encore '+(nx.n-pts)+')':'Tous les paliers sont atteints'));
+      const r=el('div','row'); r.style.marginTop='8px';
+      const inp=el('input'); inp.type='number'; inp.inputMode='decimal'; inp.min='0'; inp.placeholder='Montant dépensé (€)'; inp.style.flex='1 1 150px';
+      const val=()=>Math.round(parseFloat(String(inp.value).replace(',','.')))||0;
+      const add=el('button',null,'+ Ajouter'); add.onclick=()=>{const v=val(); if(v>0) upd(c,{tampons:c.tampons+v})};
+      const sub=el('button','s','− Retirer'); sub.onclick=()=>{const v=val(); if(v>0) upd(c,{tampons:Math.max(0,c.tampons-v)})};
+      r.append(inp,add,sub); bx.appendChild(r);
+      const ok=RECOMPENSES.filter(p=>p.n<=pts);
+      if(ok.length){
+        const rr=el('div','row'); rr.style.marginTop='8px'; rr.appendChild(el('span','mu','Donner une récompense (points déduits) :'));
+        ok.forEach(p=>{
+          const key=c.id+':'+p.n, g=el('button','s',confirmGift===key?'Confirmer : '+p.label:'🎁 '+p.label+' (−'+p.n+' pts)');
+          g.onclick=async()=>{ if(confirmGift===key){confirmGift=null;await upd(c,{tampons:c.tampons-p.n,recompenses:c.recompenses+1})} else {confirmGift=key;fill()} };
+          rr.appendChild(g);
+        });
+        bx.appendChild(rr);
+      }
+      const r2=el('div','row'); r2.style.marginTop='8px';
+      const d=el('button','s',confirmId===c.id?'Confirmer la suppression ?':'Supprimer la cliente');
       d.onclick=async()=>{ if(confirmId===c.id){confirmId=null;await sb.from('clients').delete().eq('id',c.id)} else {confirmId=c.id;fill()} };
-      r.appendChild(d); bx.appendChild(r); list.appendChild(bx);
+      r2.appendChild(d); bx.appendChild(r2); list.appendChild(bx);
     });
   }
   fill();
